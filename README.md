@@ -1,5 +1,10 @@
 # Panda Arm - Franka Emika
-This repository contains the application code used to communicate with the Franka Emika arm from Drake. 
+This repository contains the application code used to communicate with the Franka Emika arm from Drake.
+
+## How to update libfranka to v0.15.3
+
+First, install `libfranka` dependencies by following the instructions provided [here](https://github.com/frankarobotics/libfranka).
+Once completed, proceed with the steps outlined below
 
 ## Building the driver
 Before you begin, install the prerequisite:
