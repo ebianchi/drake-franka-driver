@@ -8,12 +8,20 @@ cc_library(
     srcs = glob([
         "src/*.h",
         "src/*.cpp",
+        "src/**/*.cpp",
+        "src/**/*.hpp",
     ]),
-    hdrs = glob(["include/franka/*.h"]),
-    includes = ["include"],
+    hdrs = glob([
+        "include/franka/**/*.h",
+        "include/franka/**/*.hpp",
+        "include/franka/*.h",
+        "include/franka/*.hpp",
+    ]),
+    includes = ["include", "include/franka"],
     deps = [
         "@eigen",
         "@libfranka_common_v5",
         "@poco",
+        "@pinocchio",
     ],
 )

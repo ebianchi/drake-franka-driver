@@ -1,0 +1,22 @@
+# -*- python -*-
+# Copyright 2016-2019 Toyota Research Institute.  All rights reserved.
+
+cc_library(
+    name = "pinocchio",
+    srcs = glob([
+        "lib/*",
+    ]),
+    hdrs = glob([
+        "include/pinocchio/**/*.hpp",
+        "include/pinocchio/**/*.hxx",
+        "include/pinocchio/**/*.h",
+        "include/pinocchio/*.hpp",
+        "include/pinocchio/*.hxx",
+        "include/pinocchio/*.h",
+    ]),
+    includes = [
+        "include",
+        "include/pinocchio",
+    ],
+    visibility = ["//visibility:public"],
+)

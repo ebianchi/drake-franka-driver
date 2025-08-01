@@ -1,0 +1,26 @@
+diff --git a/include/franka/logging/logger.hpp b/include/franka/logging/logger.hpp
+index 93e0e80..1b25689 100644
+--- a/include/franka/logging/logger.hpp
++++ b/include/franka/logging/logger.hpp
+@@ -62,8 +62,8 @@ auto logWarn(const std::string& message) -> void;
+  * @param format_str The format string.
+  * @param args The arguments.
+  */
+-template <typename S, typename... Args>
+-auto logWarn(const S& format_str, Args&&... args) -> void {
++template <typename... Args>
++void logWarn(fmt::format_string<Args...> format_str, Args&&... args) {
+   logWarn(fmt::format(format_str, std::forward<Args>(args)...));
+ }
+ 
+@@ -80,8 +80,8 @@ auto logError(const std::string& message) -> void;
+  * @param format_str The format string.
+  * @param args The arguments.
+  */
+-template <typename S, typename... Args>
+-auto logError(const S& format_str, Args&&... args) -> void {
++template <typename... Args>
++void logError(fmt::format_string<Args...> format_str, Args&&... args) {
+   logError(fmt::format(format_str, std::forward<Args>(args)...));
+ }
+ 
