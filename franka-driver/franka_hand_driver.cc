@@ -43,6 +43,10 @@ namespace franka_driver {
 namespace {
 
 constexpr char kModePosition[] = "position";
+// grasp() closes until contact whatever its target, so a target only this
+// much (m) below the width, e.g. "fully open" read back as 80.0 vs 80.4 mm,
+// must not close the hand.
+constexpr double kGraspTolerance = 0.001;
 constexpr char kModeStatusOnly[] = "status_only";
 
 template<typename T>
@@ -141,6 +145,11 @@ class PandaHandDriver {
           continue;
         }
 
+        // A negative target only stops the running command, e.g. when a
+        // teleop button is released. With none running (a finished grasp
+        // still holding) it does nothing, so the grip force stays.
+        const bool stop_only = command_->target_position_mm < 0;
+
         // Is there an already running command?
         if (IsFutureRunning(current_operation_)) {
           drake::log()->info("Received new command, stopping existing command");
@@ -149,6 +158,12 @@ class PandaHandDriver {
           drake::log()->info("Existing command stopped");
         } else {
           drake::log()->info("Received new command, no existing command");
+        }
+
+        if (stop_only) {
+          last_command_ = command_;
+          command_.reset();
+          continue;
         }
 
         const double current_width = state.width;
@@ -208,7 +223,7 @@ class PandaHandDriver {
           current_operation_ = std::async(
               std::launch::async, move_operation, target_width);
           last_command_ = command_;
-        } else if (target_width < current_width) {
+        } else if (target_width < current_width - kGraspTolerance) {
           drake::log()->info(
               "Commanding grasp() target width: {}, current width {}",
               target_width, current_width);
@@ -217,7 +232,8 @@ class PandaHandDriver {
           last_command_ = command_;
         } else {
           drake::log()->info(
-              "Commanded grasp with == current width, not commanding gripper");
+              "Commanded width within {} m of current width, not commanding "
+              "gripper", kGraspTolerance);
         }
 
         command_.reset();
